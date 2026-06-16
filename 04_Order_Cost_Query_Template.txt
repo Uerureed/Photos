@@ -1,0 +1,16 @@
+USE ExamDB;
+GO
+
+SELECT 
+    o.OrderID AS 'Номер заказа',
+    c.CompanyName AS 'Заказчик',
+    o.OrderDate AS 'Дата заказа',
+    SUM(od.Quantity * s.ConsumptionRate * m.Price) AS 'Полная стоимость'
+FROM Orders o
+INNER JOIN Customers c ON o.CustomerID = c.CustomerID
+INNER JOIN OrderDetails od ON o.OrderID = od.OrderID
+INNER JOIN Products p ON od.ProductID = p.ProductID
+INNER JOIN Specifications s ON p.ProductID = s.ProductID
+INNER JOIN Materials m ON s.MaterialID = m.MaterialID
+GROUP BY o.OrderID, c.CompanyName, o.OrderDate
+ORDER BY o.OrderID;

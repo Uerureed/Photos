@@ -1,0 +1,33 @@
+USE ExamDB;
+GO
+
+DECLARE @json NVARCHAR(MAX);
+
+-- читаем файл
+SELECT @json = BulkColumn
+FROM OPENROWSET(BULK 'C:\Заказчики.json', SINGLE_BLOB) AS f;
+
+-- чистим BOM
+IF (UNICODE(SUBSTRING(@json, 1, 1)) = 65279)
+    SET @json = SUBSTRING(@json, 2, LEN(@json));
+
+-- вставляем данные
+INSERT INTO Customers (CompanyName, INN, Address, Phone, IsSalesman, IsBuyer)
+SELECT 
+    name,
+    inn,
+    address,
+    phone,
+    salesman,
+    buyer
+FROM OPENJSON(@json)
+WITH (
+    name NVARCHAR(250) '$.name',
+    inn NVARCHAR(20) '$.inn',
+    address NVARCHAR(500) '$.address',
+    phone NVARCHAR(50) '$.phone',
+    salesman BIT '$.salesman',
+    buyer BIT '$.buyer'
+);
+
+SELECT * FROM Customers;

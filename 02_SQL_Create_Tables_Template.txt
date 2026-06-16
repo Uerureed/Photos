@@ -1,0 +1,68 @@
+-- Создание базы
+CREATE DATABASE ExamDB;
+GO
+USE ExamDB;
+GO
+
+-- Справочник клиентов
+CREATE TABLE Customers (
+    CustomerID INT IDENTITY(1,1) PRIMARY KEY,
+    CompanyName NVARCHAR(250) NOT NULL,
+    INN NVARCHAR(20),
+    Address NVARCHAR(500),
+    Phone NVARCHAR(50),
+    IsSalesman BIT,
+    IsBuyer BIT
+);
+
+-- Справочник товаров
+CREATE TABLE Products (
+    ProductID INT IDENTITY(1,1) PRIMARY KEY,
+    ProductName NVARCHAR(250) NOT NULL,
+    Price DECIMAL(10,2)
+);
+
+-- Справочник материалов
+CREATE TABLE Materials (
+    MaterialID INT IDENTITY(1,1) PRIMARY KEY,
+    MaterialName NVARCHAR(250) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL
+);
+
+-- Заказы
+CREATE TABLE Orders (
+    OrderID INT IDENTITY(1,1) PRIMARY KEY,
+    OrderDate DATE NOT NULL,
+    CustomerID INT FOREIGN KEY REFERENCES Customers(CustomerID)
+);
+
+-- Состав заказа
+CREATE TABLE OrderDetails (
+    DetailID INT IDENTITY(1,1) PRIMARY KEY,
+    OrderID INT FOREIGN KEY REFERENCES Orders(OrderID),
+    ProductID INT FOREIGN KEY REFERENCES Products(ProductID),
+    Quantity INT NOT NULL
+);
+
+-- Спецификация (из чего состоит продукт)
+CREATE TABLE Specifications (
+    SpecID INT IDENTITY(1,1) PRIMARY KEY,
+    ProductID INT FOREIGN KEY REFERENCES Products(ProductID),
+    MaterialID INT FOREIGN KEY REFERENCES Materials(MaterialID),
+    ConsumptionRate DECIMAL(10,4) NOT NULL
+);
+
+-- Пользователи для авторизации
+CREATE TABLE Users (
+    UserID INT IDENTITY(1,1) PRIMARY KEY,
+    UserLogin NVARCHAR(100) NOT NULL UNIQUE,
+    UserPassword NVARCHAR(100) NOT NULL,
+    UserRole NVARCHAR(50) NOT NULL
+);
+
+-- Тестовые пользователи
+INSERT INTO Users (UserLogin, UserPassword, UserRole) VALUES
+('admin', 'admin', 'Администратор'),
+('user', 'user', 'Пользователь');
+
+SELECT * FROM Users;
